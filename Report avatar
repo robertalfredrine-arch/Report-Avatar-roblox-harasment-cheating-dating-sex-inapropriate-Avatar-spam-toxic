@@ -1,0 +1,98 @@
+local Players = game:GetService("Players")
+local ThumbnailService = game:GetService("ThumbnailService")
+
+local player = Players.LocalPlayer
+
+-- ===== GUI =====
+local gui = Instance.new("ScreenGui")
+gui.Name = "ReportAvatarGUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 460, 0, 360)
+frame.Position = UDim2.new(0.5, -230, 0.5, -180)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.BorderSizePixel = 0
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "REPORT PLAYER AVATAR"
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+
+-- Avatar Image
+local avatarImage = Instance.new("ImageLabel", frame)
+avatarImage.Size = UDim2.new(0, 120, 0, 120)
+avatarImage.Position = UDim2.new(0, 15, 0, 55)
+avatarImage.BackgroundColor3 = Color3.fromRGB(45,45,45)
+avatarImage.BorderSizePixel = 0
+avatarImage.ScaleType = Enum.ScaleType.Fit
+
+-- Get avatar thumbnail (player yang direport = contoh LocalPlayer)
+local content, _ = ThumbnailService:GetUserThumbnailAsync(
+	player.UserId,
+	Enum.ThumbnailType.HeadShot,
+	Enum.ThumbnailSize.Size180x180
+)
+avatarImage.Image = content
+
+-- Username label
+local userLabel = Instance.new("TextLabel", frame)
+userLabel.Size = UDim2.new(0, 280, 0, 30)
+userLabel.Position = UDim2.new(0, 150, 0, 55)
+userLabel.Text = "Username: "..player.Name
+userLabel.TextXAlignment = Left
+userLabel.TextColor3 = Color3.new(1,1,1)
+userLabel.BackgroundTransparency = 1
+userLabel.Font = Enum.Font.Gotham
+userLabel.TextSize = 14
+
+-- Report TextBox
+local box = Instance.new("TextBox", frame)
+box.Size = UDim2.new(1, -30, 0, 140)
+box.Position = UDim2.new(0, 15, 0, 190)
+box.TextWrapped = true
+box.MultiLine = true
+box.ClearTextOnFocus = false
+box.Font = Enum.Font.Gotham
+box.TextSize = 14
+box.TextColor3 = Color3.new(1,1,1)
+box.BackgroundColor3 = Color3.fromRGB(45,45,45)
+box.Text =
+"This player's avatar appears inappropriate and makes the game environment unsuitable for younger players.\n\n"..
+"Reason:\n- Inappropriate Avatar\n- Dating / Sexual Content\n\nDetails:"
+
+-- Submit Button
+local submit = Instance.new("TextButton", frame)
+submit.Size = UDim2.new(0.5, -20, 0, 40)
+submit.Position = UDim2.new(0, 15, 1, -50)
+submit.Text = "Submit (Mock)"
+submit.Font = Enum.Font.GothamBold
+submit.TextSize = 14
+submit.TextColor3 = Color3.new(1,1,1)
+submit.BackgroundColor3 = Color3.fromRGB(70,130,180)
+
+-- Close Button
+local close = Instance.new("TextButton", frame)
+close.Size = UDim2.new(0.5, -20, 0, 40)
+close.Position = UDim2.new(0.5, 5, 1, -50)
+close.Text = "Close"
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+close.TextColor3 = Color3.new(1,1,1)
+close.BackgroundColor3 = Color3.fromRGB(150,60,60)
+
+-- Functions
+submit.MouseButton1Click:Connect(function()
+	print("=== REPORT AVATAR (LOCAL / MOCK) ===")
+	print("Reported User:", player.Name)
+	print("Text:")
+	print(box.Text)
+end)
+
+close.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
