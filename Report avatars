@@ -1,0 +1,154 @@
+local Players = game:GetService("Players")
+local Thumbnail = game:GetService("ThumbnailService")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "ReportAvatar"
+
+local f = Instance.new("Frame")
+f.Size = UDim2.new(0,280,0,380)
+f.Position = UDim2.new(0.5,-140,0.5,-190)
+f.BackgroundColor3 = Color3.fromRGB(35,35,35)
+f.BorderSizePixel = 0
+f.Parent = gui
+
+local corner = Instance.new("UICorner",f)
+corner.CornerRadius = UDim.new(0,12)
+
+-- Title
+local t = Instance.new("TextLabel",f)
+t.Size = UDim2.new(1,0,0,36)
+t.BackgroundTransparency = 1
+t.Text = "Report Avatar"
+t.TextColor3 = Color3.new(1,1,1)
+t.Font = Enum.Font.GothamBold
+t.TextSize = 18
+
+-- Avatar
+local av = Instance.new("ImageLabel",f)
+av.Size = UDim2.new(0,80,0,80)
+av.Position = UDim2.new(0.5,-40,0,45)
+av.BackgroundTransparency = 1
+av.ScaleType = Enum.ScaleType.Fit
+av.Image = "rbxassetid://0"
+
+local avc = Instance.new("UICorner",av)
+avc.CornerRadius = UDim.new(1,0)
+
+-- Name
+local name = Instance.new("TextLabel",f)
+name.Size = UDim2.new(1,-20,0,26)
+name.Position = UDim2.new(0,10,0,135)
+name.BackgroundTransparency = 1
+name.Text = "Pick a player"
+name.TextColor3 = Color3.fromRGB(170,170,170)
+name.Font = Enum.Font.Gotham
+name.TextSize = 15
+
+-- Player picker
+local pick = Instance.new("TextButton",f)
+pick.Size = UDim2.new(1,-20,0,38)
+pick.Position = UDim2.new(0,10,0,165)
+pick.BackgroundColor3 = Color3.fromRGB(50,50,50)
+pick.Text = "Select Player ▼"
+pick.TextColor3 = Color3.new(1,1,1)
+pick.Font = Enum.Font.Gotham
+pick.TextSize = 15
+
+local pc = Instance.new("UICorner",pick)
+pc.CornerRadius = UDim.new(0,8)
+
+local selected = nil
+
+pick.MouseButton1Click:Connect(function()
+    local list = {}
+    for _,p in Players:GetPlayers() do
+        if p ~= player then
+            table.insert(list, p.Name)
+        end
+    end
+    
+    if #list == 0 then
+        name.Text = "No other players"
+        return
+    end
+    
+    local choice = list[math.random(1,#list)] -- simple random pick for now (mobile friendly)
+    -- You can later change to a real picker if needed
+    
+    for _,p in Players:GetPlayers() do
+        if p.Name == choice then
+            selected = p
+            name.Text = "@" .. p.Name
+            name.TextColor3 = Color3.new(1,1,1)
+            
+            local thumb = Thumbnail:GetUserThumbnailAsync(p.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size180x180)
+            av.Image = thumb
+            break
+        end
+    end
+end)
+
+-- Reason
+local box = Instance.new("TextBox",f)
+box.Size = UDim2.new(1,-20,0,110)
+box.Position = UDim2.new(0,10,0,210)
+box.BackgroundColor3 = Color3.fromRGB(45,45,45)
+box.TextColor3 = Color3.new(1,1,1)
+box.Font = Enum.Font.Gotham
+box.TextSize = 14
+box.MultiLine = true
+box.TextWrapped = true
+box.PlaceholderText = "Why is this avatar bad?"
+box.Text = "Inappropriate / sexual content"
+
+local bc = Instance.new("UICorner",box)
+bc.CornerRadius = UDim.new(0,8)
+
+-- Buttons
+local send = Instance.new("TextButton",f)
+send.Size = UDim2.new(1,-20,0,44)
+send.Position = UDim2.new(0,10,1,-90)
+send.BackgroundColor3 = Color3.fromRGB(65,130,255)
+send.Text = "Report"
+send.TextColor3 = Color3.new(1,1,1)
+send.Font = Enum.Font.GothamBold
+send.TextSize = 16
+
+local sc = Instance.new("UICorner",send)
+sc.CornerRadius = UDim.new(0,8)
+
+local cl = Instance.new("TextButton",f)
+cl.Size = UDim2.new(1,-20,0,44)
+cl.Position = UDim2.new(0,10,1,-40)
+cl.BackgroundColor3 = Color3.fromRGB(180,60,60)
+cl.Text = "Close"
+cl.TextColor3 = Color3.new(1,1,1)
+cl.Font = Enum.Font.GothamBold
+cl.TextSize = 16
+
+local cc = Instance.new("UICorner",cl)
+cc.CornerRadius = UDim.new(0,8)
+
+-- Actions
+send.MouseButton1Click:Connect(function()
+    if not selected then
+        name.Text = "Pick someone first!"
+        task.delay(1.8, function() name.Text = "@" .. (selected and selected.Name or "no one") end)
+        return
+    end
+    
+    print("REPORT AVATAR")
+    print("Player:", selected.Name, selected.UserId)
+    print(box.Text)
+    
+    send.Text = "Sent ✓"
+    send.BackgroundColor3 = Color3.fromRGB(80,180,80)
+    task.wait(1.4)
+    send.Text = "Report"
+    send.BackgroundColor3 = Color3.fromRGB(65,130,255)
+end)
+
+cl.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
